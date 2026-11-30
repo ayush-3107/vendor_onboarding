@@ -237,6 +237,7 @@ def _fake_gemini(script):
     g._types = SimpleNamespace(GenerateContentConfig=lambda **kw: kw)
     g._client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
     g.model = "primary"
+    g._no_system = set()
     return g, calls
 
 
@@ -275,6 +276,39 @@ def test_gemini_permanent_error_skips_retries(monkeypatch):
     g, calls = _fake_gemini([RuntimeError("404 NOT_FOUND model no longer available"), ok_])
     res, note = g.judge_names("A", "B", "IN")
     assert res == ok_ and calls == ["primary", "fallback"]  # no pointless retries on a 404
+
+
+def test_gemini_folds_system_prompt_when_model_rejects_it(monkeypatch):
+    from types import SimpleNamespace
+
+    from app import config
+    from app.llm import GeminiLLM
+
+    monkeypatch.setattr(config, "GEMINI_MODEL", "primary")
+    monkeypatch.setattr(config, "GEMINI_FALLBACK_MODEL", "fallback")
+    monkeypatch.setattr(config, "GEMINI_RETRIES", 0)  # the fix must not depend on spare retries
+    seen = []
+    ok_ = NameJudgement(verdict=Verdict.SAME_ENTITY, rationale="same")
+
+    def generate_content(model, contents, config):
+        seen.append((model, "system_instruction" in config, contents))
+        if "system_instruction" in config:
+            raise RuntimeError("400 INVALID_ARGUMENT. Developer instruction is not enabled for api version v1.")
+        return SimpleNamespace(parsed=ok_, text="")
+
+    g = object.__new__(GeminiLLM)
+    g._types = SimpleNamespace(GenerateContentConfig=lambda **kw: kw)
+    g._client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
+    g.model, g._no_system = "primary", set()
+
+    res, note = g.judge_names("A", "B", "IN")
+    assert res == ok_ and note == "primary"
+    assert [(m, sys) for m, sys, _ in seen] == [("primary", True), ("primary", False)]
+    assert "INSTRUCTIONS" in seen[1][2]
+    g.judge_names("A", "B", "IN")  # remembered: goes straight to the folded form
+    assert [(m, sys) for m, sys, _ in seen][2:] == [("primary", False)]
+    # list contents (document reading) are folded too
+    assert GeminiLLM._fold_system(["part", "prompt"], "sys")[1:] == ["part", "prompt"]
 
 
 def test_gemini_all_models_fail_degrades_to_none(monkeypatch):
