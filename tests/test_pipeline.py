@@ -401,3 +401,27 @@ def test_prune_removes_only_old_uploads():
     os.utime(p, (time.time() - 5 * 3600, time.time() - 5 * 3600))
     assert uploads.prune(max_age_hours=1) == 1
     assert uploads.load(old["file_id"]) is None and uploads.load(new["file_id"]) is not None
+
+
+# ---- email layout --------------------------------------------------------------------------------
+def test_tidy_email_restores_paragraphs_from_a_flat_body():
+    from app.llm import tidy_email
+
+    flat = (
+        "Dear Dana Wright,Your onboarding is currently on hold. Please address the following items:1. The tax ID "
+        "you gave (12-345678) is not a valid EIN for US. Expected an EIN in the form NN-NNNNNNN.2. The file "
+        "'ApplicationForm.pdf' looks like an unrecognised document.We will re-run the checks as soon as you "
+        "reply.Kind regards,Procurement Team"
+    )
+    out = tidy_email(flat)
+    assert out.startswith("Dear Dana Wright,\n\nYour onboarding")
+    assert "\n\n1. The tax ID" in out and "\n2. The file" in out
+    assert "\n\nWe will re-run" in out and out.endswith("Kind regards,\nProcurement Team")
+    assert "12-345678" in out and "NN-NNNNNNN." in out  # content untouched
+
+
+def test_tidy_email_leaves_well_formed_body_alone():
+    from app.llm import tidy_email
+
+    good = "Dear A,\n\nIntro.\n\n1. One\n2. Two\n\nWe will re-run the checks.\n\nKind regards,\nProcurement Team"
+    assert tidy_email(good) == good
