@@ -1,0 +1,43 @@
+{
+  "name": "Docs: certificate belongs to another company",
+  "description": "The tax certificate is for a different company with a different GSTIN. Name and tax ID mismatch together trigger the combination rule: Rejected.",
+  "expected": "REJECTED",
+  "requires_gemini": true,
+  "payload": {
+    "company_name": "Granite Bolt Industries Pvt Ltd",
+    "country": "IN",
+    "tax_id": "36AAACG1357H1ZT",
+    "address": {
+      "line1": "Plot 12, Industrial Area",
+      "city": "Hyderabad",
+      "postal_code": "600032"
+    },
+    "contact": {
+      "name": "Accounts Team",
+      "email": "accounts@granitebolt.in",
+      "phone": "+91 98000 00000"
+    },
+    "bank": {
+      "account_holder_name": "GRANITE BOLT INDUSTRIES PRIVATE LIMITED",
+      "bank_name": "Demo Bank Ltd",
+      "bank_country": "IN",
+      "account_number": "80511234567892",
+      "routing_code": "DEMO0001003"
+    },
+    "documents": [],
+    "files": [
+      {
+        "sample_file": "blueridge_gst_certificate.pdf",
+        "declared_type": "tax_certificate"
+      },
+      {
+        "sample_file": "granite_incorporation.pdf",
+        "declared_type": "incorporation_certificate"
+      },
+      {
+        "sample_file": "granite_bank_letter.pdf",
+        "declared_type": "bank_letter"
+      }
+    ]
+  }
+}

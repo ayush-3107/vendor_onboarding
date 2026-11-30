@@ -1,0 +1,32 @@
+{
+  "name": "Edge: account holder is a different name",
+  "description": "Bank account holder bears no resemblance to the company. Soft failure: ask for a bank letter.",
+  "expected": "PENDING",
+  "payload": {
+    "company_name": "Sunrise Textiles Pvt Ltd",
+    "country": "IN",
+    "tax_id": "07AAACS5678K1ZV",
+    "address": {
+      "line1": "8 Sector 63",
+      "city": "Noida",
+      "postal_code": "201301"
+    },
+    "contact": {
+      "name": "Arjun Mehta",
+      "email": "arjun@sunrisetextiles.in",
+      "phone": "+91 98765 43210"
+    },
+    "bank": {
+      "account_holder_name": "Rajesh Kumar Enterprises",
+      "bank_name": "Axis Bank",
+      "bank_country": "IN",
+      "account_number": "917020045612345",
+      "routing_code": "UTIB0000123"
+    },
+    "documents": [
+      "tax_certificate",
+      "incorporation_certificate",
+      "bank_letter"
+    ]
+  }
+}

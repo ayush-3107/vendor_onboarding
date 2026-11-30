@@ -1,0 +1,43 @@
+{
+  "name": "Docs: wrong document in the bank letter slot",
+  "description": "The GST certificate was uploaded where the bank letter belongs. Gemini classifies it, the declared type disagrees, and the vendor is asked for the right file.",
+  "expected": "PENDING",
+  "requires_gemini": true,
+  "payload": {
+    "company_name": "Lotus Valve Works Pvt Ltd",
+    "country": "IN",
+    "tax_id": "19AAACL2468B1ZQ",
+    "address": {
+      "line1": "Plot 12, Industrial Area",
+      "city": "Kolkata",
+      "postal_code": "600032"
+    },
+    "contact": {
+      "name": "Accounts Team",
+      "email": "ap@lotusvalves.in",
+      "phone": "+91 98000 00000"
+    },
+    "bank": {
+      "account_holder_name": "LOTUS VALVE WORKS PRIVATE LIMITED",
+      "bank_name": "Demo Bank Ltd",
+      "bank_country": "IN",
+      "account_number": "70411234567891",
+      "routing_code": "DEMO0001002"
+    },
+    "documents": [],
+    "files": [
+      {
+        "sample_file": "lotus_gst_certificate.pdf",
+        "declared_type": "tax_certificate"
+      },
+      {
+        "sample_file": "lotus_incorporation.pdf",
+        "declared_type": "incorporation_certificate"
+      },
+      {
+        "sample_file": "lotus_gst_certificate.pdf",
+        "declared_type": "bank_letter"
+      }
+    ]
+  }
+}

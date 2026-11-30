@@ -1,0 +1,119 @@
+# Thresholds and severities. Severity decides the outcome:
+#   any hard  -> REJECTED
+#   any soft  -> PENDING   (fixable: the vendor is told exactly what to do)
+#   none      -> APPROVED
+# vendor_visible=false keeps fraud-detection logic out of the email sent to the vendor.
+
+thresholds:
+  name_pass: 90          # normalized name similarity >= this: same entity
+  name_gray_low: 70      # between gray_low and pass: ask Gemini; below gray_low: mismatch
+  near_duplicate: 90     # similarity to an existing approved vendor
+  watchlist: 88          # similarity to a (mock) watchlist entry
+
+# Combinations that escalate soft flags to a hard rejection.
+combos:
+  - [NAME_MISMATCH_BANK, BANK_COUNTRY_MISMATCH]
+  - [NAME_MISMATCH_BANK, TAX_ID_INVALID]
+  - [DOC_NAME_MISMATCH, DOC_TAX_ID_MISMATCH]   # a certificate that is for a different company altogether
+
+reasons:
+  UNSUPPORTED_COUNTRY:
+    severity: soft
+    title: Country not covered by automated checks
+    vendor_visible: true
+    action: "Our automated checks do not cover {detail} yet; the procurement team will review manually."
+  MISSING_FIELD:
+    severity: soft
+    title: Required field missing
+    vendor_visible: true
+    action: "Please provide your {detail}."
+  MISSING_DOCUMENT:
+    severity: soft
+    title: Required document missing
+    vendor_visible: true
+    action: "Please attach: {detail}."
+  EMAIL_INVALID:
+    severity: soft
+    title: Contact email is not valid
+    vendor_visible: true
+    action: "The contact email looks invalid. Please provide a working address."
+  TAX_ID_INVALID:
+    severity: soft
+    title: Tax ID format or checksum invalid
+    vendor_visible: true
+    action: "{detail}"
+  BANK_DETAILS_INVALID:
+    severity: soft
+    title: Bank details format invalid
+    vendor_visible: true
+    action: "{detail}"
+  NAME_MISMATCH_BANK:
+    severity: soft
+    title: Bank account holder does not match company name
+    vendor_visible: true
+    action: "The bank account holder name does not match your registered company name. Please send a bank confirmation letter showing the account is held by the registered company."
+  NAME_AMBIGUOUS_UNRESOLVED:
+    severity: soft
+    title: Name match is ambiguous and could not be resolved automatically
+    vendor_visible: true
+    action: "The bank account holder name differs slightly from your registered name. Please send a bank confirmation letter that shows the exact account holder name."
+  BANK_COUNTRY_MISMATCH:
+    severity: soft
+    title: Bank country differs from country of registration
+    vendor_visible: true
+    action: "Your bank account is held in a different country from your registration. Please explain why, or provide an account in your country of registration."
+  NEAR_DUPLICATE_NAME:
+    severity: soft
+    title: Name closely resembles an existing vendor
+    vendor_visible: true
+    action: "Your company name closely resembles one we already have on file. Please confirm your legal entity name and registration number."
+  ALREADY_ONBOARDED:
+    severity: soft
+    title: Vendor already approved
+    vendor_visible: true
+    action: "Our records show your company is already registered. No further action is needed; contact procurement if your details changed."
+  WRONG_DOCUMENT:
+    severity: soft
+    title: Attached file is not the document it was declared as
+    vendor_visible: true
+    action: "{detail}"
+  DOCUMENT_UNREADABLE:
+    severity: soft
+    title: Attached file could not be read
+    vendor_visible: true
+    action: "{detail}"
+  DOC_NAME_MISMATCH:
+    severity: soft
+    title: Company name on a document differs from the form
+    vendor_visible: true
+    action: "{detail}"
+  DOC_TAX_ID_MISMATCH:
+    severity: soft
+    title: Tax ID on a document differs from the form
+    vendor_visible: true
+    action: "{detail}"
+  DOC_HOLDER_MISMATCH:
+    severity: soft
+    title: Account holder on the bank letter differs from the form
+    vendor_visible: true
+    action: "{detail}"
+  DUPLICATE_BANK_ACCOUNT:
+    severity: hard
+    title: Bank account already belongs to a different vendor
+    vendor_visible: false
+    action: ""
+  DUPLICATE_TAX_ID:
+    severity: hard
+    title: Tax ID already belongs to a different vendor
+    vendor_visible: false
+    action: ""
+  WATCHLIST_HIT:
+    severity: hard
+    title: Name matches a watchlist entry (mock list)
+    vendor_visible: false
+    action: ""
+  COMBINED_RED_FLAGS:
+    severity: hard
+    title: Several identity signals disagree at once
+    vendor_visible: false
+    action: ""

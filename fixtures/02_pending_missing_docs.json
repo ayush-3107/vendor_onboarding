@@ -1,0 +1,30 @@
+{
+  "name": "Edge: missing documents and field",
+  "description": "No bank letter, no incorporation certificate, no city. Pending, then use Resubmit to complete it.",
+  "expected": "PENDING",
+  "payload": {
+    "company_name": "Orchid Packaging Pvt Ltd",
+    "country": "IN",
+    "tax_id": "29AAHCG4321P1Z6",
+    "address": {
+      "line1": "22 Peenya Industrial Estate",
+      "city": "",
+      "postal_code": "560058"
+    },
+    "contact": {
+      "name": "Meera Nair",
+      "email": "meera@orchidpack.in",
+      "phone": "+91 98765 43210"
+    },
+    "bank": {
+      "account_holder_name": "Orchid Packaging Pvt Ltd",
+      "bank_name": "ICICI Bank",
+      "bank_country": "IN",
+      "account_number": "000405001234",
+      "routing_code": "ICIC0000004"
+    },
+    "documents": [
+      "tax_certificate"
+    ]
+  }
+}

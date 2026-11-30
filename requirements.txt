@@ -1,0 +1,10 @@
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.7
+python-stdnum>=1.20
+schwifty>=2024.1
+rapidfuzz>=3.6
+pyyaml>=6.0
+google-genai>=1.0
+python-dotenv>=1.0
+python-multipart>=0.0.9

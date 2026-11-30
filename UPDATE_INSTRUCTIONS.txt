@@ -1,0 +1,23 @@
+HOW TO APPLY THIS UPDATE (Windows or Mac/Linux)
+
+1. Stop the running server (click its terminal, press Ctrl+C).
+2. Unzip this archive INTO your vendor-onboarding project folder and choose "Replace all / overwrite".
+   The folders inside the zip (app, static, fixtures, tests, scripts) must land on top of your existing
+   folders, not next to them. It adds fixtures/docs/ (the sample PDFs) and app/uploads.py,
+   app/checks/documents.py.
+3. In the terminal, inside the project folder:
+       pip install -r requirements.txt
+   (this installs python-multipart, which file upload needs. Without it the server will not start.)
+4. Start the server again:
+       uvicorn app.main:app --port 8000
+5. In the browser press Ctrl+Shift+R (hard refresh).
+
+HOW TO CHECK IT WORKED
+- No red "server is running old code" bar at the top of the page.
+- Submit any sample: the left-hand stepper now has "Document reading" between "Format checks" and
+  "Cross-reference", and it shows a time next to it when the run finishes.
+- On "New submission", pick "Docs: consistent documents": the three document rows show file names.
+- Clicking "Attach file" on a row and choosing a PDF shows its name. A wrong file type shows a red
+  message directly under that row.
+
+IF YOU ARE ON THE OLD CODE the page now shows a red bar telling you to restart with the new files.

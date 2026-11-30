@@ -1,0 +1,31 @@
+{
+  "name": "Edge: name matches the mock watchlist",
+  "description": "Company name matches an entry on the (mock) watchlist. Hard failure and a neutral rejection email.",
+  "expected": "REJECTED",
+  "payload": {
+    "company_name": "Crimson Harbour Trading Ltd",
+    "country": "GB",
+    "tax_id": "GB123456782",
+    "address": {
+      "line1": "1 Dock Street",
+      "city": "Liverpool",
+      "postal_code": "L1 8JQ"
+    },
+    "contact": {
+      "name": "J Smith",
+      "email": "j.smith@crimsonharbour.co.uk",
+      "phone": "+44 151 496 0000"
+    },
+    "bank": {
+      "account_holder_name": "Crimson Harbour Trading Ltd",
+      "bank_name": "NatWest",
+      "bank_country": "GB",
+      "iban": "GB82WEST12345698765432"
+    },
+    "documents": [
+      "tax_certificate",
+      "incorporation_certificate",
+      "bank_letter"
+    ]
+  }
+}

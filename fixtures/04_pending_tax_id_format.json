@@ -1,0 +1,32 @@
+{
+  "name": "Edge: wrong tax ID format for country",
+  "description": "US vendor with a malformed EIN (8 digits). Email must quote the expected format.",
+  "expected": "PENDING",
+  "payload": {
+    "company_name": "Lakeside Printing Inc",
+    "country": "US",
+    "tax_id": "12-345678",
+    "address": {
+      "line1": "500 Lakeshore Dr",
+      "city": "Chicago",
+      "postal_code": "60611"
+    },
+    "contact": {
+      "name": "Dana Wright",
+      "email": "dana@lakesideprinting.com",
+      "phone": "+1 312 555 0142"
+    },
+    "bank": {
+      "account_holder_name": "Lakeside Printing Inc",
+      "bank_name": "Chase",
+      "bank_country": "US",
+      "account_number": "889900112233",
+      "routing_code": "011401533"
+    },
+    "documents": [
+      "tax_certificate",
+      "incorporation_certificate",
+      "w9"
+    ]
+  }
+}

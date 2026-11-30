@@ -1,0 +1,32 @@
+{
+  "name": "Edge: bank account already used by another vendor",
+  "description": "Different company name, but the account number belongs to existing vendor Globex Supplies. Hard failure: Rejected.",
+  "expected": "REJECTED",
+  "payload": {
+    "company_name": "Nova Trading Co",
+    "country": "IN",
+    "tax_id": "06AABCN9876D1Z8",
+    "address": {
+      "line1": "3 Link Road",
+      "city": "Mumbai",
+      "postal_code": "400053"
+    },
+    "contact": {
+      "name": "Ravi Shah",
+      "email": "ravi@novatrading.in",
+      "phone": "+91 98765 43210"
+    },
+    "bank": {
+      "account_holder_name": "Nova Trading Co",
+      "bank_name": "HDFC Bank",
+      "bank_country": "IN",
+      "account_number": "50100123456789",
+      "routing_code": "HDFC0001234"
+    },
+    "documents": [
+      "tax_certificate",
+      "incorporation_certificate",
+      "bank_letter"
+    ]
+  }
+}

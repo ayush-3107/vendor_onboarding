@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vendor onboarding</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#/"><span class="logo" aria-hidden="true"></span>Vendor onboarding</a>
+    <nav>
+      <a href="#/" data-nav="dash">Dashboard</a>
+      <a href="#/new" data-nav="new">New submission</a>
+    </nav>
+    <div class="nav-right">
+      <span id="llm-pill" class="pill" title="AI status"></span>
+      <button id="reset-btn" class="btn ghost small" title="Clear all runs and re-seed the sample vendors">Reset demo data</button>
+    </div>
+  </header>
+  <main id="app"></main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

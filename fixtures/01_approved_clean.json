@@ -1,0 +1,32 @@
+{
+  "name": "Happy path: clean Indian vendor",
+  "description": "Everything valid and consistent. 'Pvt Ltd' vs 'Private Limited' must not trigger a mismatch.",
+  "expected": "APPROVED",
+  "payload": {
+    "company_name": "Kavya Components Pvt Ltd",
+    "country": "IN",
+    "tax_id": "27AABCA1234C1ZF",
+    "address": {
+      "line1": "14 MIDC Industrial Area",
+      "city": "Pune",
+      "postal_code": "411019"
+    },
+    "contact": {
+      "name": "Kavya Rao",
+      "email": "accounts@kavyacomponents.in",
+      "phone": "+91 98765 43210"
+    },
+    "bank": {
+      "account_holder_name": "KAVYA COMPONENTS PRIVATE LIMITED",
+      "bank_name": "HDFC Bank",
+      "bank_country": "IN",
+      "account_number": "50200098765432",
+      "routing_code": "HDFC0004321"
+    },
+    "documents": [
+      "tax_certificate",
+      "incorporation_certificate",
+      "bank_letter"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Edge: ambiguous name, Gemini decides",
+  "description": "'Acme Logistics' vs 'Acme Logistics Solutions' lands in the gray band, so Gemini judges. Without an API key it stays unresolved (Pending).",
+  "expected": "PENDING",
+  "payload": {
+    "company_name": "Acme Logistics Pvt Ltd",
+    "country": "IN",
+    "tax_id": "24AAACA9999M1ZX",
+    "address": {
+      "line1": "45 Ring Road",
+      "city": "Ahmedabad",
+      "postal_code": "380015"
+    },
+    "contact": {
+      "name": "Neha Desai",
+      "email": "neha@acmelogistics.in",
+      "phone": "+91 98765 43210"
+    },
+    "bank": {
+      "account_holder_name": "Acme Logistics Solutions",
+      "bank_name": "SBI",
+      "bank_country": "IN",
+      "account_number": "30987654321",
+      "routing_code": "SBIN0001234"
+    },
+    "documents": [
+      "tax_certificate",
+      "incorporation_certificate",
+      "bank_letter"
+    ]
+  }
+}

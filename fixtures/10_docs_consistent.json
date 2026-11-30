@@ -1,0 +1,43 @@
+{
+  "name": "Docs: consistent documents (Gemini reads them)",
+  "description": "Three uploaded PDFs whose names, GSTIN and account holder all match the form. With a Gemini key the run shows each document being read and cross-checked.",
+  "expected": "APPROVED",
+  "requires_gemini": true,
+  "payload": {
+    "company_name": "Meridian Fasteners Pvt Ltd",
+    "country": "IN",
+    "tax_id": "33AABCM5432F1ZW",
+    "address": {
+      "line1": "Plot 12, Industrial Area",
+      "city": "Chennai",
+      "postal_code": "600032"
+    },
+    "contact": {
+      "name": "Accounts Team",
+      "email": "finance@meridianfasteners.in",
+      "phone": "+91 98000 00000"
+    },
+    "bank": {
+      "account_holder_name": "MERIDIAN FASTENERS PRIVATE LIMITED",
+      "bank_name": "Demo Bank Ltd",
+      "bank_country": "IN",
+      "account_number": "60311234567890",
+      "routing_code": "DEMO0001001"
+    },
+    "documents": [],
+    "files": [
+      {
+        "sample_file": "meridian_gst_certificate.pdf",
+        "declared_type": "tax_certificate"
+      },
+      {
+        "sample_file": "meridian_incorporation.pdf",
+        "declared_type": "incorporation_certificate"
+      },
+      {
+        "sample_file": "meridian_bank_letter.pdf",
+        "declared_type": "bank_letter"
+      }
+    ]
+  }
+}

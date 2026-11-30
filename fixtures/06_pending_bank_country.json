@@ -1,0 +1,31 @@
+{
+  "name": "Edge: UK company, German bank account",
+  "description": "Everything is valid, but the registration country (GB) and the bank country (DE) differ. Soft failure.",
+  "expected": "PENDING",
+  "payload": {
+    "company_name": "Harrow Analytics Ltd",
+    "country": "GB",
+    "tax_id": "GB123456782",
+    "address": {
+      "line1": "10 Kings Road",
+      "city": "Reading",
+      "postal_code": "RG1 3AR"
+    },
+    "contact": {
+      "name": "Priya Shah",
+      "email": "priya@harrowanalytics.co.uk",
+      "phone": "+44 118 496 0000"
+    },
+    "bank": {
+      "account_holder_name": "Harrow Analytics Ltd",
+      "bank_name": "Deutsche Bank",
+      "bank_country": "DE",
+      "iban": "DE89370400440532013000"
+    },
+    "documents": [
+      "tax_certificate",
+      "incorporation_certificate",
+      "bank_letter"
+    ]
+  }
+}

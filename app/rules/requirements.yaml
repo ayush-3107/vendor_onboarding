@@ -1,0 +1,52 @@
+# What a complete submission looks like. Edit this file to change what "complete" means.
+# 'fields' use dotted paths into the submission; 'documents' are document type keys.
+
+default:
+  fields:
+    - company_name
+    - country
+    - tax_id
+    - address.line1
+    - address.city
+    - contact.name
+    - contact.email
+    - bank.account_holder_name
+    - bank.account_number
+  documents:
+    - tax_certificate
+    - incorporation_certificate
+
+countries:
+  IN:
+    fields: [bank.routing_code]          # IFSC
+    documents: [bank_letter]
+  US:
+    fields: [bank.routing_code]          # ABA routing number
+    documents: [w9]
+  GB:
+    remove_fields: [bank.account_number] # the IBAN carries the account number
+    fields: [bank.iban]
+    documents: [bank_letter]
+  DE:
+    remove_fields: [bank.account_number]
+    fields: [bank.iban]
+    documents: [bank_letter]
+
+labels:
+  documents:
+    tax_certificate: Tax registration certificate
+    incorporation_certificate: Certificate of incorporation
+    bank_letter: Bank confirmation letter
+    w9: IRS Form W-9
+  fields:
+    company_name: company name
+    country: country of registration
+    tax_id: tax ID
+    address.line1: address line 1
+    address.city: city
+    contact.name: contact name
+    contact.email: contact email
+    bank.account_holder_name: bank account holder name
+    bank.account_number: bank account number
+    bank.routing_code: bank routing code (IFSC / ABA)
+    bank.iban: IBAN

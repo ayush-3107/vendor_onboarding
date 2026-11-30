@@ -1,0 +1,24 @@
+# Render blueprint for the FREE plan. Free web services sleep after 15 idle minutes (about 1 minute to wake)
+# and have an ephemeral filesystem: run history and uploads reset on every restart or redeploy, and the
+# sample vendors are re-seeded automatically. To keep data, switch to a paid instance type and uncomment
+# the disk block (the Dockerfile already stores data under /data).
+services:
+  - type: web
+    name: vendor-onboarding
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false          # you are prompted for it; it is never stored in the repo
+      - key: RESET_TOKEN
+        sync: false          # choose a long random string; only you can then reset the demo data
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.8-flash
+    # disk:
+    #   name: data
+    #   mountPath: /data
+    #   sizeGB: 1

@@ -1,0 +1,32 @@
+{
+  "name": "Edge: two soft flags that together mean reject",
+  "description": "Name mismatch and an invalid tax ID in one submission. Individually soft; together they trigger the combination rule.",
+  "expected": "REJECTED",
+  "payload": {
+    "company_name": "Zenith Imports LLC",
+    "country": "US",
+    "tax_id": "99-1234",
+    "address": {
+      "line1": "77 Market St",
+      "city": "Austin",
+      "postal_code": "73301"
+    },
+    "contact": {
+      "name": "Chris Doe",
+      "email": "chris@zenithimports.com",
+      "phone": "+1 512 555 0100"
+    },
+    "bank": {
+      "account_holder_name": "M Patel Holdings",
+      "bank_name": "Wells Fargo",
+      "bank_country": "US",
+      "account_number": "445566778899",
+      "routing_code": "021000021"
+    },
+    "documents": [
+      "tax_certificate",
+      "incorporation_certificate",
+      "w9"
+    ]
+  }
+}
