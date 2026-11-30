@@ -7,6 +7,7 @@ gracefully (None) and the pipeline falls back to 'unresolved' / a template email
 
 Note: Gemini 3.x deprecates temperature/top_p/top_k, so none are sent here.
 """
+import json
 import logging
 import time
 from enum import Enum
@@ -99,59 +100,102 @@ class NullLLM:
 class GeminiLLM:
     available = True
 
+    # Request shapes, from richest to most basic. A model that rejects one is stepped down for good.
+    FULL, FOLDED, PLAIN = 0, 1, 2  # system field + JSON mode / instructions in prompt / plain text JSON
+
     def __init__(self, api_key: str):
         from google import genai
         from google.genai import types
 
         self._types = types
         self._client = genai.Client(
-            api_key=api_key, http_options=types.HttpOptions(timeout=config.GEMINI_TIMEOUT_MS)
+            api_key=api_key,
+            http_options=types.HttpOptions(timeout=config.GEMINI_TIMEOUT_MS, api_version=config.GEMINI_API_VERSION),
         )
         self.model = config.GEMINI_MODEL
-        self._no_system: set[str] = set()  # models that reject a separate system prompt
+        self._mode: dict[str, int] = {}  # model -> request shape it accepts
 
     @staticmethod
-    def _fold_system(contents, system: str):
-        """Fallback for models/API versions without system-instruction support: put the instructions
-        at the top of the user content instead."""
-        head = f"INSTRUCTIONS (follow strictly):\n{system}\n\nINPUT:\n"
+    def _fold_system(contents, system: str, schema=None):
+        """For models/API versions without system-instruction support: put the instructions at the top of
+        the user content instead. With a schema, also spell out the JSON shape (used when JSON mode is off)."""
+        head = f"INSTRUCTIONS (follow strictly):\n{system}\n\n"
+        if schema is not None:
+            head += (
+                "Reply with ONLY one JSON object (no markdown, no commentary) matching this JSON schema:\n"
+                + json.dumps(schema.model_json_schema())
+                + "\n\n"
+            )
+        head += "INPUT:\n"
         if isinstance(contents, str):
             return head + contents
         return [head, *contents]
 
+    @staticmethod
+    def _parse_json_text(text: str, schema):
+        text = (text or "").strip()
+        if text.startswith("```"):
+            text = text.strip("`")
+            text = text[4:] if text.lower().startswith("json") else text
+        start, end = text.find("{"), text.rfind("}")
+        if start != -1 and end > start:
+            text = text[start : end + 1]
+        return schema.model_validate_json(text)
+
     def _generate(self, contents, system: str, schema):
         """Try the primary model, then the fallback model. Temporary errors (503 overload, 429 rate limit,
         timeouts) are retried with a short backoff before moving on; permanent ones (404 model gone,
-        400/403 bad key) skip straight to the next model. Returns (parsed, model_used) or (None, error)."""
+        400/403 bad key) skip straight to the next model. A 400 saying system instructions or JSON mode
+        are "not enabled" steps that model down to a simpler request shape and retries immediately.
+        Returns (parsed, model_used) or (None, error)."""
         last_err = "unknown error"
         for model in dict.fromkeys(m for m in [config.GEMINI_MODEL, config.GEMINI_FALLBACK_MODEL] if m):
             attempt = 0
             while attempt <= config.GEMINI_RETRIES:
+                mode = self._mode.get(model, self.FULL)
                 try:
-                    fold = model in self._no_system
-                    resp = self._client.models.generate_content(
-                        model=model,
-                        contents=self._fold_system(contents, system) if fold else contents,
-                        config=self._types.GenerateContentConfig(
-                            **({} if fold else {"system_instruction": system}),
-                            response_mime_type="application/json",
-                            response_schema=schema,
-                        ),
-                    )
-                    parsed = resp.parsed
+                    if mode == self.FULL:
+                        resp = self._client.models.generate_content(
+                            model=model,
+                            contents=contents,
+                            config=self._types.GenerateContentConfig(
+                                system_instruction=system,
+                                response_mime_type="application/json",
+                                response_schema=schema,
+                            ),
+                        )
+                    elif mode == self.FOLDED:
+                        resp = self._client.models.generate_content(
+                            model=model,
+                            contents=self._fold_system(contents, system),
+                            config=self._types.GenerateContentConfig(
+                                response_mime_type="application/json",
+                                response_schema=schema,
+                            ),
+                        )
+                    else:
+                        resp = self._client.models.generate_content(
+                            model=model,
+                            contents=self._fold_system(contents, system, schema),
+                            config=self._types.GenerateContentConfig(),
+                        )
+                    parsed = resp.parsed if mode != self.PLAIN else None
                     if parsed is None:
-                        parsed = schema.model_validate_json(resp.text)
+                        parsed = self._parse_json_text(resp.text, schema)
                     return parsed, model
                 except Exception as e:  # network, quota, bad model id, schema errors
-                    last_err = f"{model}: {type(e).__name__}: {str(e)[:100]}"
+                    msg = str(e)
+                    last_err = f"{model}: {type(e).__name__}: {msg[:100]}"
                     log.warning("Gemini call failed (%s, attempt %d): %s", model, attempt + 1, last_err)
-                    if "nstruction" in str(e) and "not enabled" in str(e) and model not in self._no_system:
-                        # e.g. "Developer instruction is not enabled for api version v1": retry this
-                        # model once with the instructions folded into the prompt.
-                        self._no_system.add(model)
-                        log.info("Model %s rejects system instructions; folding them into the prompt", model)
-                        continue  # same attempt number: this is a request-shape fix, not a retry
-                    transient = any(t in str(e) for t in TRANSIENT_MARKERS)
+                    if "not enabled" in msg and mode < self.PLAIN:
+                        # e.g. "Developer instruction / JSON mode is not enabled for api version v1".
+                        # A request-shape fix, not a retry: same attempt number.
+                        new = self.PLAIN if "JSON" in msg else max(mode, self.FOLDED)
+                        if new > mode:
+                            self._mode[model] = new
+                            log.info("Model %s: stepping request shape %d -> %d", model, mode, new)
+                            continue
+                    transient = any(t in msg for t in TRANSIENT_MARKERS)
                     if transient and attempt < config.GEMINI_RETRIES:
                         time.sleep(config.GEMINI_RETRY_DELAY_S * (attempt + 1))
                         attempt += 1

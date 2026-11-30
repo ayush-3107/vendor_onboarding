@@ -237,7 +237,7 @@ def _fake_gemini(script):
     g._types = SimpleNamespace(GenerateContentConfig=lambda **kw: kw)
     g._client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
     g.model = "primary"
-    g._no_system = set()
+    g._mode = {}
     return g, calls
 
 
@@ -278,7 +278,8 @@ def test_gemini_permanent_error_skips_retries(monkeypatch):
     assert res == ok_ and calls == ["primary", "fallback"]  # no pointless retries on a 404
 
 
-def test_gemini_folds_system_prompt_when_model_rejects_it(monkeypatch):
+def test_gemini_steps_down_request_shape_when_endpoint_is_strict(monkeypatch):
+    """Endpoint on api version v1: rejects system instructions, then JSON mode. Must end in plain-text JSON."""
     from types import SimpleNamespace
 
     from app import config
@@ -288,27 +289,33 @@ def test_gemini_folds_system_prompt_when_model_rejects_it(monkeypatch):
     monkeypatch.setattr(config, "GEMINI_FALLBACK_MODEL", "fallback")
     monkeypatch.setattr(config, "GEMINI_RETRIES", 0)  # the fix must not depend on spare retries
     seen = []
-    ok_ = NameJudgement(verdict=Verdict.SAME_ENTITY, rationale="same")
 
     def generate_content(model, contents, config):
-        seen.append((model, "system_instruction" in config, contents))
+        seen.append((model, sorted(config), contents))
         if "system_instruction" in config:
             raise RuntimeError("400 INVALID_ARGUMENT. Developer instruction is not enabled for api version v1.")
-        return SimpleNamespace(parsed=ok_, text="")
+        if "response_mime_type" in config:
+            raise RuntimeError("400 INVALID_ARGUMENT. JSON mode is not enabled for api version v1.")
+        return SimpleNamespace(parsed=None, text='```json\n{"verdict": "SAME_ENTITY", "rationale": "same"}\n```')
 
     g = object.__new__(GeminiLLM)
     g._types = SimpleNamespace(GenerateContentConfig=lambda **kw: kw)
     g._client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
-    g.model, g._no_system = "primary", set()
+    g.model, g._mode = "primary", {}
 
     res, note = g.judge_names("A", "B", "IN")
-    assert res == ok_ and note == "primary"
-    assert [(m, sys) for m, sys, _ in seen] == [("primary", True), ("primary", False)]
-    assert "INSTRUCTIONS" in seen[1][2]
-    g.judge_names("A", "B", "IN")  # remembered: goes straight to the folded form
-    assert [(m, sys) for m, sys, _ in seen][2:] == [("primary", False)]
-    # list contents (document reading) are folded too
+    assert res.verdict == Verdict.SAME_ENTITY and note == "primary"
+    assert [len(c) for _, c, _ in seen] == [3, 2, 0]  # full -> folded -> plain
+    assert "JSON schema" in seen[2][2] and "INSTRUCTIONS" in seen[2][2]
+    g.judge_names("A", "B", "IN")  # remembered: goes straight to the plain form
+    assert len(seen) == 4 and seen[3][1] == []
     assert GeminiLLM._fold_system(["part", "prompt"], "sys")[1:] == ["part", "prompt"]
+
+
+def test_gemini_client_pins_api_version(monkeypatch):
+    from app import config
+
+    assert config.GEMINI_API_VERSION == "v1beta"
 
 
 def test_gemini_all_models_fail_degrades_to_none(monkeypatch):

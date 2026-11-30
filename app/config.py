@@ -31,6 +31,8 @@ GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-2.5-flash")  
 GEMINI_RETRIES = int(os.getenv("GEMINI_RETRIES", "2"))              # extra attempts per model on 503/429/timeouts
 GEMINI_RETRY_DELAY_S = float(os.getenv("GEMINI_RETRY_DELAY_S", "1.5"))
 GEMINI_TIMEOUT_MS = int(os.getenv("GEMINI_TIMEOUT_MS", "25000"))
+# The SDK's default is "v1", which rejects system instructions and JSON mode. "v1beta" supports both.
+GEMINI_API_VERSION = os.getenv("GEMINI_API_VERSION", "v1beta")
 
 # Multiplier for the pacing delays that make the live run view readable. 0 = no delay (tests).
 STEP_DELAY_SCALE = float(os.getenv("STEP_DELAY_SCALE", "1.0"))
