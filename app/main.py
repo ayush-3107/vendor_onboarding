@@ -59,7 +59,7 @@ def favicon():
     return Response(status_code=204)
 
 
-@app.get("/api/health")
+@app.api_route("/api/health", methods=["GET", "HEAD"])  # HEAD: uptime monitors probe with it
 def health():
     llm = runner.llm()
     return {

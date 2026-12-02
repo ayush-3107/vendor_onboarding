@@ -425,3 +425,11 @@ def test_tidy_email_leaves_well_formed_body_alone():
 
     good = "Dear A,\n\nIntro.\n\n1. One\n2. Two\n\nWe will re-run the checks.\n\nKind regards,\nProcurement Team"
     assert tidy_email(good) == good
+
+
+def test_health_answers_head_requests_for_uptime_monitors():
+    from app.main import app
+
+    with TestClient(app) as client:
+        assert client.get("/api/health").status_code == 200
+        assert client.head("/api/health").status_code == 200
